@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <AssemblyName>GoldmanDemoUltrawide</AssemblyName>
     <Version>0.1.0</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src/**/*.cs" />
+    <PluginSource Include="src/*.cs" />
+    <Compile Include="@(PluginSource)" />
     <Reference Include="$(GamePath)/BepInEx/core/BepInEx.Core.dll" Private="false" />
     <Reference Include="$(GamePath)/BepInEx/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
     <Reference Include="$(GamePath)/BepInEx/core/0Harmony.dll" Private="false" />
@@ -27,7 +27,7 @@
     <MakeDir Directories="dist" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(Stage)/BepInEx/plugins" />
     <Copy SourceFiles="README.md;LICENSE;GoldmanDemoUltrawide.csproj" DestinationFolder="$(Stage)/GoldmanDemoUltrawide" />
-    <Copy SourceFiles="@(Compile)" Condition="'%(Compile.Extension)' == '.cs' and '%(Compile.RelativeDir)' == 'src/'" DestinationFolder="$(Stage)/GoldmanDemoUltrawide/src" />
+    <Copy SourceFiles="@(PluginSource)" DestinationFolder="$(Stage)/GoldmanDemoUltrawide/src" />
     <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="dist/GoldmanDemoUltrawide.zip" Overwrite="true" />
   </Target>
 </Project>

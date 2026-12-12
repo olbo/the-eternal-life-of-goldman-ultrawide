@@ -35,11 +35,7 @@ public sealed class Plugin : BasePlugin
         ApplyDisplay();
     }
 
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        ApplyDisplay();
-        Log.LogInfo($"{scene.name} at {Screen.width}x{Screen.height}, target aspect {Aspect:F4}");
-    }
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ApplyDisplay();
 
     private static void ApplyDisplay()
     {
@@ -48,7 +44,7 @@ public sealed class Plugin : BasePlugin
     }
 
     [HarmonyPrefix, HarmonyPatch(typeof(Screen), nameof(Screen.SetResolution), typeof(int), typeof(int), typeof(FullScreenMode), typeof(RefreshRate))]
-    private static void NativeSize(ref int __0, ref int __1, ref FullScreenMode __2)
+    private static void ForceNativeResolution(ref int __0, ref int __1, ref FullScreenMode __2)
     {
         __0 = width;
         __1 = height;
@@ -56,7 +52,7 @@ public sealed class Plugin : BasePlugin
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(MainMenuOptionsDisplayPanel), nameof(MainMenuOptionsDisplayPanel.InitializeResolutions))]
-    private static void ResolutionList(MainMenuOptionsDisplayPanel __instance)
+    private static void ShowNativeResolution(MainMenuOptionsDisplayPanel __instance)
     {
         var panel = __instance;
         panel.resolutions.Clear();
@@ -67,7 +63,7 @@ public sealed class Plugin : BasePlugin
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(AspectRatioFitter), nameof(AspectRatioFitter.OnEnable))]
-    private static void Bars(AspectRatioFitter __instance)
+    private static void FitBlackBars(AspectRatioFitter __instance)
     {
         if (__instance.name == "BlackBars") Fit(__instance);
     }
@@ -79,7 +75,7 @@ public sealed class Plugin : BasePlugin
     }
 
     [HarmonyPostfix, HarmonyPatch(typeof(WindowsStackLayer), nameof(WindowsStackLayer.AddWindow))]
-    private static void Window(BaseWindow window)
+    private static void FitWindowOverlays(BaseWindow window)
     {
         var content = window?.WindowContent;
         if (!content) return;
@@ -99,7 +95,7 @@ public sealed class Plugin : BasePlugin
     [HarmonyPatch(typeof(IntroVideoLayer), nameof(IntroVideoLayer.Prepare))]
     [HarmonyPatch(typeof(IntroVideoLayer), nameof(IntroVideoLayer.Play))]
     [HarmonyPatch(typeof(IntroVideoLayer), nameof(IntroVideoLayer.InitializeRenderTexture))]
-    private static void Intro(IntroVideoLayer __instance)
+    private static void FitIntroVideos(IntroVideoLayer __instance)
     {
         FitVideo(__instance.AlphaVideo);
         FitVideo(__instance.ColorVideo);
