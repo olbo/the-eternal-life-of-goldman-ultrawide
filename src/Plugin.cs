@@ -10,7 +10,7 @@ using UnityEngine.Video;
 
 namespace GoldmanDemoUltrawide;
 
-[BepInPlugin(Id, "Goldman Demo Ultrawide", "0.1.0")]
+[BepInPlugin(Id, "Goldman Demo Ultrawide", "0.1.1")]
 [BepInProcess("GoldmanDemo.exe")]
 [BepInIncompatibility("p1xel8ted.theeternallifeofgoldman.ultrawide")]
 public sealed class Plugin : BasePlugin
@@ -21,9 +21,23 @@ public sealed class Plugin : BasePlugin
 
     public override void Load()
     {
-        var desktop = Screen.currentResolution;
-        width = desktop.width;
-        height = desktop.height;
+        // In exclusive fullscreen, currentResolution can be the saved game mode.
+        var mode = Screen.currentResolution;
+        width = Config.Bind("Display", "Width", 0, "Set both dimensions to override automatic detection.").Value;
+        height = Config.Bind("Display", "Height", 0, "Use 0 for automatic detection.").Value;
+        if (width <= 0 || height <= 0)
+        {
+            var display = Display.main;
+            width = display?.systemWidth ?? 0;
+            height = display?.systemHeight ?? 0;
+            if (width <= 0 || height <= 0)
+            {
+                width = mode.width;
+                height = mode.height;
+            }
+        }
+
+        Log.LogInfo($"Game mode {mode.width}x{mode.height}, target {width}x{height}.");
         if (height <= 0 || width * 9 <= height * 16)
         {
             Log.LogInfo($"Leaving {width}x{height} unchanged.");

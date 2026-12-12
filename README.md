@@ -23,6 +23,8 @@ The same spot on the Festival bridge in the Steam demo (build 25939232), capture
 3. Extract `GoldmanDemoUltrawide.zip` there. The DLL goes in `BepInEx/plugins/`.
 4. On Proton, set Steam launch options to `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
 
+If the demo starts in a saved 16:9 mode, close it and set both `Width` and `Height` in `BepInEx/config/olbo.goldmandemo.ultrawide.cfg` to your desktop dimensions. Set both to `0` to restore automatic detection.
+
 To uninstall, remove `BepInEx/plugins/GoldmanDemoUltrawide.dll` and the `GoldmanDemoUltrawide` documentation folder.
 
 ## Build
