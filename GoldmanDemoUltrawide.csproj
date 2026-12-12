@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>GoldmanDemoUltrawide</AssemblyName>
+    <Version>0.1.0</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Reference Include="$(GamePath)/BepInEx/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(GamePath)/BepInEx/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(GamePath)/BepInEx/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(GamePath)/BepInEx/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(GamePath)/BepInEx/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(GamePath)/BepInEx/interop/*.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckGamePath" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(GamePath)/BepInEx/interop/Assembly-CSharp.dll')"
+           Text="Set GamePath to the game directory after running BepInEx once." />
+  </Target>
+  <Target Name="Package" DependsOnTargets="Build">
+    <PropertyGroup>
+      <Stage>$(IntermediateOutputPath)package</Stage>
+    </PropertyGroup>
+    <RemoveDir Directories="$(Stage)" />
+    <MakeDir Directories="dist" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(Stage)/BepInEx/plugins" />
+    <Copy SourceFiles="README.md;LICENSE;GoldmanDemoUltrawide.csproj" DestinationFolder="$(Stage)/GoldmanDemoUltrawide" />
+    <Copy SourceFiles="@(Compile)" Condition="'%(Compile.Extension)' == '.cs' and '%(Compile.RelativeDir)' == 'src/'" DestinationFolder="$(Stage)/GoldmanDemoUltrawide/src" />
+    <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="dist/GoldmanDemoUltrawide.zip" Overwrite="true" />
+  </Target>
+</Project>
